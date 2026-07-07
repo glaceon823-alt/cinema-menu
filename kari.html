@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事前オーダーシート</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        header {
+            background-color: #2c2c2c;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .container {
+            padding: 15px;
+            padding-bottom: 100px;
+        }
+        .category-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #d32f2f;
+            border-bottom: 2px solid #d32f2f;
+            padding-bottom: 5px;
+            margin: 30px 0 15px 0;
+        }
+        
+        .flavor-group {
+            background: white;
+            padding: 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 5px solid #d32f2f;
+        }
+        .flavor-group:active {
+            background-color: #e0e0e0;
+        }
+        .arrow {
+            font-size: 12px;
+            color: #666;
+            background: #eee;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .flavor-items {
+            padding-left: 10px;
+            margin-bottom: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            flex-wrap: wrap; 
+        }
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .item-name {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .item-price {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .qty-btn {
+            background-color: #e0e0e0;
+            border: none;
+            width: 36px;
+            height: 36px;
+            font-size: 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .qty-display {
+            font-size: 18px;
+            font-weight: bold;
+            min-width: 20px;
+            text-align: center;
+        }
+        
+        .set-options-container {
+            width: 100%;
+        }
+        .set-instance {
+            width: 100%;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+        }
+        .set-instance-title {
+            font-size: 14px; 
+            font-weight: bold; 
+            margin-bottom: 8px; 
+            color: #d32f2f;
+        }
+        .set-select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #aaa;
+            background-color: #fff;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 15px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .submit-btn {
+            background-color: #d32f2f;
+            color: white;
+            width: 90%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #result-screen {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        .result-header {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-bottom: 30px;
+        }
+        #order-list {
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            border: 2px solid #333;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .set-detail {
+            font-size: 16px;
+            color: #555;
+            margin-left: 15px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ccc;
+            padding-left: 10px;
+        }
+        .total-price-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: #d32f2f;
+            text-align: right;
+            margin-bottom: 30px;
+        }
+        .back-btn {
+            background-color: #555;
+            color: white;
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #upsell-modal {
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.6); 
+            z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: white; padding: 25px; border-radius: 12px; width: 85%; max-width: 350px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .modal-title { font-size: 18px; font-weight: bold; color: #d32f2f; margin-bottom: 15px; }
+        .modal-text { font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+        .modal-price { color:#d32f2f; font-size: 22px; font-weight: bold; }
+        .modal-buttons { display: flex; gap: 10px; }
+        .modal-btn-skip { background: #bbb; color: white; border: none; padding: 15px; flex: 1; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;}
+        .modal-btn-add { background: #d32f2f; color: white; border: none; padding: 15px; flex: 1; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;}
+    </style>
+</head>
+<body>
+
+    <div id="menu-screen">
+        <header>ローソン・ユナイテッドシネマ<br>PARCOCITY浦添 - オーダーシート</header>
+        <div class="container" id="menu-container"></div>
+        <div class="bottom-bar">
+            <button class="submit-btn" onclick="showResult()">注文内容を確認する</button>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="result-header">この画面をレジスタッフに<br>お見せください</div>
+        <div id="order-list"></div>
+        <div class="total-price-display" id="total-price">合計: 0円</div>
+        <button class="back-btn" onclick="showMenu()">注文を修正する</button>
+    </div>
+
+    <div id="upsell-modal">
+        <div class="modal-content">
+            <div class="modal-title">🍿 ポップコーン限定割引！</div>
+            <div class="modal-text">
+                フライドチキンを<br>
+                <span class="modal-price">100円引き (350円)</span><br>
+                で追加できます。<br>ご一緒にいかがですか？
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn-skip" onclick="closeUpsell(false)">今はいい</button>
+                <button class="modal-btn-add" onclick="closeUpsell(true)">追加する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const setPopFlavors = [
+            "塩", "キャラメル", "北海道バターしょう油", "塩・キャラメル", "塩・バターしょう油", "キャラメル・バターしょう油"
+        ];
+        
+        const setDrinks = [
+            { name: "ペプシ", type: "soft" },
+            { name: "ペプシゼロ", type: "soft" },
+            { name: "ジンジャーエール", type: "soft" },
+            { name: "セブンアップ", type: "soft" },
+            { name: "なっちゃんオレンジ", type: "soft" },
+            { name: "ポップメロンソーダ", type: "soft" },
+            { name: "アップル100%", type: "soft" },
+            { name: "リプトンアイスティー", type: "soft" },
+            { name: "サントリーウーロン茶", type: "soft" },
+            { name: "まろやか緑茶", type: "soft" },
+            { name: "ブレンドコーヒー (ホット)", type: "cafe", extra: 0 },
+            { name: "ブレンドコーヒー (アイス)", type: "cafe", extra: 0 },
+            { name: "カフェラテ (ホット)", type: "cafe", extra: 0 },
+            { name: "カフェラテ (アイス)", type: "cafe", extra: 0 },
+            { name: "ココア (ホット)", type: "cafe", extra: 0 },
+            { name: "ココア (アイス)", type: "cafe", extra: 0 },
+            { name: "抹茶ラテ (ホット)", type: "cafe", extra: 0 },
+            { name: "抹茶ラテ (アイス)", type: "cafe", extra: 0 },
+            { name: "ホットティー", type: "cafe", extra: 0 },
+            { name: "ホット緑茶", type: "cafe", extra: 0 },
+            { name: "ゆずジンジャー (アイス)", type: "cafe", extra: 100 }
+        ];
+
+        let drinkOptionsHtml = "";
+        setDrinks.forEach(d => {
+            if (d.type === "soft") {
+                drinkOptionsHtml += `<option value="${d.name}(M)_0">${d.name} (M)</option>`;
+                drinkOptionsHtml += `<option value="${d.name}(L)_50">${d.name} (L) [+50円]</option>`;
+            } else {
+                let extraText = d.extra > 0 ? ` [+${d.extra}円]` : "";
+                drinkOptionsHtml += `<option value="${d.name}_${d.extra}">${d.name}${extraText}</option>`;
+            }
+        });
+
+        let popOptionsHtml = "";
+        setPopFlavors.forEach(f => {
+            popOptionsHtml += `<option value="${f}">${f}</option>`;
+        });
+
+        const menuData = [
+            {
+                category: "🥤 お得なセット",
+                items: [
+                    { id: "set_pop_drink1", name: "ポップコーンセット (ドリンク×1)", price: 880, isSet: true, drinksCount: 1 },
+                    { id: "set_pop_drink2", name: "ポップコーンセット (ドリンク×2)", price: 1250, isSet: true, drinksCount: 2 }
+                ]
+            },
+            {
+                category: "🍿 ポップコーン",
+                groups: [
+                    { name: "塩", items: [{ id: "pop_salt_s", name: "塩 (S)", price: 420 }, { id: "pop_salt_m", name: "塩 (M)", price: 550 }, { id: "pop_salt_l", name: "塩 (L)", price: 650 }] },
+                    { name: "キャラメル", items: [{ id: "pop_cara_s", name: "キャラメル (S)", price: 420 }, { id: "pop_cara_m", name: "キャラメル (M)", price: 550 }, { id: "pop_cara_l", name: "キャラメル (L)", price: 650 }] },
+                    { name: "北海道バターしょう油", items: [{ id: "pop_but_s", name: "北海道バターしょう油 (S)", price: 420 }, { id: "pop_but_m", name: "北海道バターしょう油 (M)", price: 550 }, { id: "pop_but_l", name: "北海道バターしょう油 (L)", price: 650 }] },
+                    { name: "ハーフ＆ハーフ", items: [{ id: "pop_half_sc_m", name: "塩・キャラメル (M)", price: 550 }, { id: "pop_half_sc_l", name: "塩・キャラメル (L)", price: 650 }, { id: "pop_half_sb_m", name: "塩・バターしょう油 (M)", price: 550 }, { id: "pop_half_sb_l", name: "塩・バターしょう油 (L)", price: 650 }, { id: "pop_half_cb_m", name: "キャラメル・バターしょう油 (M)", price: 550 }, { id: "pop_half_cb_l", name: "キャラメル・バターしょう油 (L)", price: 650 }] }
+                ]
+            },
+            {
+                category: "🌭 フード・軽食",
+                items: [
+                    { id: "food_hotdog", name: "ホットドッグ", price: 450 }, 
+                    { id: "food_potato", name: "ポテト", price: 450 }, 
+                    { id: "food_chicken", name: "フライドチキン", price: 450 },
+                    { id: "food_chicken_add", name: "追加チキン (ポップコーン限定)", price: 350 }
+                ],
+                groups: [
+                    { name: "チュリトス", items: [{ id: "food_churro_cho", name: "チュリトス (チョコ)", price: 450 }, { id: "food_churro_cin", name: "チュリトス (シナモン)", price: 450 }] },
+                    { name: "リエージュワッフル", items: [{ id: "food_waffle_pla", name: "リエージュワッフル (プレーン)", price: 450 }, { id: "food_waffle_cho", name: "リエージュワッフル (チョコチップ)", price: 450 }] }
+                ]
+            },
+            {
+                category: "🍹 ソフトドリンク",
+                groups: [
+                    { name: "ペプシ", items: [{ id: "drink_pepsi_s", name: "ペプシ (S)", price: 370 }, { id: "drink_pepsi_m", name: "ペプシ (M)", price: 420 }, { id: "drink_pepsi_l", name: "ペプシ (L)", price: 500 }] },
+                    { name: "ペプシゼロ", items: [{ id: "drink_zero_s", name: "ペプシゼロ (S)", price: 370 }, { id: "drink_zero_m", name: "ペプシゼロ (M)", price: 420 }, { id: "drink_zero_l", name: "ペプシゼロ (L)", price: 500 }] },
+                    { name: "ジンジャーエール", items: [{ id: "drink_ginger_s", name: "ジンジャーエール (S)", price: 370 }, { id: "drink_ginger_m", name: "ジンジャーエール (M)", price: 420 }, { id: "drink_ginger_l", name: "ジンジャーエール (L)", price: 500 }] },
+                    { name: "セブンアップ", items: [{ id: "drink_7up_s", name: "セブンアップ (S)", price: 370 }, { id: "drink_7up_m", name: "セブンアップ (M)", price: 420 }, { id: "drink_7up_l", name: "セブンアップ (L)", price: 500 }] },
+                    { name: "なっちゃんオレンジ", items: [{ id: "drink_orange_s", name: "なっちゃんオレンジ (S)", price: 370 }, { id: "drink_orange_m", name: "なっちゃんオレンジ (M)", price: 420 }, { id: "drink_orange_l", name: "なっちゃんオレンジ (L)", price: 500 }] },
+                    { name: "ポップメロンソーダ", items: [{ id: "drink_melon_s", name: "ポップメロンソーダ (S)", price: 370 }, { id: "drink_melon_m", name: "ポップメロンソーダ (M)", price: 420 }, { id: "drink_melon_l", name: "ポップメロンソーダ (L)", price: 500 }] },
+                    { name: "アップル100%", items: [{ id: "drink_apple_s", name: "アップル100% (S)", price: 370 }, { id: "drink_apple_m", name: "アップル100% (M)", price: 420 }, { id: "drink_apple_l", name: "アップル100% (L)", price: 500 }] },
+                    { name: "リプトンアイスティー", items: [{ id: "drink_tea_s", name: "リプトンアイスティー (S)", price: 370 }, { id: "drink_tea_m", name: "リプトンアイスティー (M)", price: 420 }, { id: "drink_tea_l", name: "リプトンアイスティー (L)", price: 500 }] },
+                    { name: "サントリーウーロン茶", items: [{ id: "drink_oolong_s", name: "サントリーウーロン茶 (S)", price: 370 }, { id: "drink_oolong_m", name: "サントリーウーロン茶 (M)", price: 420 }, { id: "drink_oolong_l", name: "サントリーウーロン茶 (L)", price: 500 }] },
+                    { name: "まろやか緑茶", items: [{ id: "drink_green_s", name: "まろやか緑茶 (S)", price: 370 }, { id: "drink_green_m", name: "まろやか緑茶 (M)", price: 420 }, { id: "drink_green_l", name: "まろやか緑茶 (L)", price: 500 }] }
+                ]
+            },
+            {
+                category: "☕ カフェ",
+                groups: [
+                    { name: "ブレンドコーヒー", items: [{ id: "cafe_blend_h", name: "ブレンドコーヒー (ホット)", price: 380 }, { id: "cafe_blend_i", name: "ブレンドコーヒー (アイス)", price: 380 }] },
+                    { name: "カフェラテ", items: [{ id: "cafe_latte_h", name: "カフェラテ (ホット)", price: 430 }, { id: "cafe_latte_i", name: "カフェラテ (アイス)", price: 430 }] },
+                    { name: "ココア", items: [{ id: "cafe_cocoa_h", name: "ココア (ホット)", price: 430 }, { id: "cafe_cocoa_i", name: "ココア (アイス)", price: 430 }] },
+                    { name: "抹茶ラテ", items: [{ id: "cafe_matcha_h", name: "抹茶ラテ (ホット)", price: 450 }, { id: "cafe_matcha_i", name: "抹茶ラテ (アイス)", price: 450 }] },
+                    { name: "ホットティー", items: [{ id: "cafe_tea_h", name: "ホットティー", price: 380 }] },
+                    { name: "ホット緑茶", items: [{ id: "cafe_greentea_h", name: "ホット緑茶", price: 380 }] },
+                    { name: "ゆずジンジャー", items: [{ id: "cafe_yuzu_i", name: "ゆずジンジャー (アイス)", price: 550 }] }
+                ]
+            },
+            {
+                category: "🍺 その他",
+                groups: [
+                    { name: "ビール", items: [{ id: "alco_beer_m", name: "ビール (M)", price: 700 }, { id: "alco_beer_l", name: "ビール (L)", price: 880 }] },
+                    { name: "ノンアルコールビール", items: [{ id: "other_nonalco", name: "ノンアルコールビール", price: 450 }] },
+                    { name: "角ハイボール", items: [{ id: "alco_highball", name: "角ハイボール", price: 650 }] },
+                    { name: "ミネラルウォーター", items: [{ id: "other_water", name: "ミネラルウォーター", price: 280 }] }
+                ]
+            }
+        ];
+
+        let orders = {};
+        let hasSeenUpsell = false;
+
+        function createMenuItemHtml(item) {
+            orders[item.id] = { name: item.name, basePrice: item.price, qty: 0, isSet: item.isSet, drinksCount: item.drinksCount };
+            
+            if (item.isSet) {
+                return `
+                <div class="menu-item" style="align-items: flex-start;">
+                    <div style="display:flex; justify-content: space-between; width: 100%;">
+                        <div class="item-info">
+                            <span class="item-name">${item.name}</span>
+                            <span class="item-price" id="price-${item.id}">${item.price}円</span>
+                        </div>
+                        <div class="controls">
+                            <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+                            <span class="qty-display" id="qty-${item.id}">0</span>
+                            <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+                        </div>
+                    </div>
+                    <div id="set-options-container-${item.id}" class="set-options-container"></div>
+                </div>`;
+            } else {
+                let priceDisplay = (item.id === "food_chicken_add") ? `<span style="color:#d32f2f; font-weight:bold;">${item.price}円</span>` : `${item.price}円`;
+                return `
+                <div class="menu-item">
+                    <div class="item-info">
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-price">${priceDisplay}</span>
+                    </div>
+                    <div class="controls">
+                        <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+                        <span class="qty-display" id="qty-${item.id}">0</span>
+                        <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+                    </div>
+                </div>`;
+            }
+        }
+
+        function initMenu() {
+            const container = document.getElementById('menu-container');
+            if (!container) return;
+            let html = "";
+
+            menuData.forEach((category, catIndex) => {
+                html += `<div class="category-title">${category.category}</div>`;
+                
+                if (category.items) {
+                    category.items.forEach(item => {
+                        html += createMenuItemHtml(item);
+                    });
+                }
+                
+                if (category.groups) {
+                    category.groups.forEach((group, groupIndex) => {
+                        let groupId = `group-${catIndex}-${groupIndex}`;
+                        let arrowText = "▼ 選ぶ";
+                        if (category.category.includes("カフェ") || category.category.includes("ソフトドリンク") || group.name === "ハーフ＆ハーフ") {
+                            arrowText = "▼ 種類・サイズを選ぶ";
+                        } else if (group.name === "チュリトス" || group.name === "リエージュワッフル") {
+                            arrowText = "▼ 味を選ぶ";
+                        } else if (category.category.includes("ポップコーン")) {
+                            arrowText = "▼ サイズを選ぶ";
+                        }
+                        
+                        html += `
+                        <div class="flavor-group" onclick="toggleGroup('${groupId}')">
+                            ${group.name} <span class="arrow">${arrowText}</span>
+                        </div>
+                        <div id="${groupId}" class="flavor-items" style="display:none;">`;
+                        
+                        group.items.forEach(item => {
+                            html += createMenuItemHtml(item);
+                        });
+                        html += `</div>`;
+                    });
+                } 
+            });
+            container.innerHTML = html;
+        }
+
+        initMenu();
+
+        function toggleGroup(groupId) {
+            const el = document.getElementById(groupId);
+            if (el.style.display === "none" || el.style.display === "") {
+                el.style.display = "block";
+            } else {
+                el.style.display = "none";
+            }
+        }
+
+        function addSetOptionUI(id, setIndex, drinksCount) {
+            let div = document.createElement('div');
+            div.className = 'set-instance';
+            div.id = `${id}-instance-${setIndex}`;
+            
+            let html = `<div class="set-instance-title">【${setIndex}セット目】の内容</div>`;
+            html += `<select id="${id}-pop-${setIndex}" class="set-select"><option value="" disabled selected>🍿 味を選ぶ (Mサイズ)</option>${popOptionsHtml}</select>`;
+            
+            for(let i=1; i<=drinksCount; i++) {
+                html += `<select id="${id}-drink-${setIndex}-${i}" class="set-select" onchange="updateSetPrice('${id}')">
+                            <option value="" disabled selected>🥤 ドリンク${i}を選ぶ</option>
+                            ${drinkOptionsHtml}
+                         </select>`;
+            }
+            div.innerHTML = html;
+            document.getElementById(`set-options-container-${id}`).appendChild(div);
+        }
+
+        function removeSetOptionUI(id, setIndex) {
+            let div = document.getElementById(`${id}-instance-${setIndex}`);
+            if (div) div.remove();
+        }
+
+        function calculateItemTotal(id) {
+            let order = orders[id];
+            let total = order.basePrice * order.qty;
+            
+            if (order.isSet) {
+                for (let setIdx = 1; setIdx <= order.qty; setIdx++) {
+                    for(let i = 1; i <= order.drinksCount; i++) {
+                        let dSel = document.getElementById(`${id}-drink-${setIdx}-${i}`);
+                        if (dSel && dSel.value) {
+                            let parts = dSel.value.split('_'); 
+                            total += parseInt(parts[1]);
+                        }
+                    }
+                }
+            }
+            return total;
+        }
+
+        function updateSetPrice(id) {
+            let total = calculateItemTotal(id);
+            if(orders[id].qty > 0) {
+                document.getElementById(`price-${id}`).innerText = `${total}円 (小計)`;
+            } else {
+                document.getElementById(`price-${id}`).innerText = `${orders[id].basePrice}円`;
+            }
+        }
+
+        function changeQty(id, amount) {
+            let currentQty = orders[id].qty;
+            let newQty = currentQty + amount;
+
+            if (amount > 0 && orders[id].isSet && currentQty > 0) {
+                let popSel = document.getElementById(`${id}-pop-${currentQty}`);
+                if(popSel && popSel.value === "") { 
+                    alert(`${currentQty}セット目のポップコーンの味を選んでください`); 
+                    return; 
+                }
+                for(let i=1; i<=orders[id].drinksCount; i++) {
+                    let dSel = document.getElementById(`${id}-drink-${currentQty}-${i}`);
+                    if(dSel && dSel.value === "") { 
+                        alert(`${currentQty}セット目のドリンク${i}を選んでください`); 
+                        return; 
+                    }
+                }
+            }
+
+            if (id === 'food_chicken_add' && amount > 0) {
+                if (getTotalPopcornQty() === 0) {
+                    alert("追加チキン(100円引き)は、ポップコーンをご注文の方のみ選択できます。");
+                    return;
+                }
+            }
+
+            if (newQty >= 0 && newQty <= 10) { 
+                orders[id].qty = newQty;
+                document.getElementById('qty-' + id).innerText = newQty;
+                
+                if (orders[id].isSet) {
+                    if (newQty > currentQty) {
+                        addSetOptionUI(id, newQty, orders[id].drinksCount);
+                    } else if (newQty < currentQty) {
+                        removeSetOptionUI(id, currentQty);
+                    }
+                    updateSetPrice(id);
+                }
+
+                if (amount > 0 && isPopcorn(id) && !hasSeenUpsell) {
+                    hasSeenUpsell = true;
+                    document.getElementById('upsell-modal').style.display = 'flex';
+                }
+
+                if (amount < 0 && isPopcorn(id) && getTotalPopcornQty() === 0) {
+                    if (orders['food_chicken_add'] && orders['food_chicken_add'].qty > 0) {
+                        orders['food_chicken_add'].qty = 0;
+                        document.getElementById('qty-food_chicken_add').innerText = 0;
+                        alert("ポップコーンが取り消されたため、追加チキンもキャンセルされました。");
+                    }
+                }
+            }
+        }
+
+        function isPopcorn(id) {
+            return id.startsWith('pop_') || id.startsWith('set_pop_');
+        }
+
+        function getTotalPopcornQty() {
+            let count = 0;
+            for (let key in orders) {
+                if (isPopcorn(key)) count += orders[key].qty;
+            }
+            return count;
+        }
+
+        function closeUpsell(isAdd) {
+            document.getElementById('upsell-modal').style.display = 'none';
+            if (isAdd) {
+                changeQty('food_chicken_add', 1);
+                const chickenElement = document.getElementById('qty-food_chicken_add').parentNode.parentNode;
+                chickenElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function showResult() {
+            let resultHtml = "";
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            for (const key in orders) {
+                if (orders[key].qty > 0) {
+                    if (orders[key].isSet) {
+                        resultHtml += `・${orders[key].name} × ${orders[key].qty}セット<br>`;
+                        
+                        for (let setIdx = 1; setIdx <= orders[key].qty; setIdx++) {
+                            let popSel = document.getElementById(`${key}-pop-${setIdx}`);
+                            if(popSel.value === "") {
+                                alert(`【${orders[key].name}】の${setIdx}セット目の味を選んでください。`);
+                                return;
+                            }
+                            let detail = `<div class="set-detail">
+                                          <strong>[${setIdx}セット目]</strong><br>
+                                          └ ${popSel.value} (M)<br>`;
+                            
+                            for(let i=1; i<=orders[key].drinksCount; i++) {
+                                let dSel = document.getElementById(`${key}-drink-${setIdx}-${i}`);
+                                if(dSel.value === "") {
+                                    alert(`【${orders[key].name}】の${setIdx}セット目のドリンクを選んでください。`);
+                                    return;
+                                }
+                                let dVal = dSel.value.split('_')[0];
+                                detail += `└ ${dVal}<br>`;
+                            }
+                            detail += `</div>`;
+                            resultHtml += detail;
+                        }
+                        resultHtml += `<br>`;
+                    } else {
+                        let nameDisplay = (key === "food_chicken_add") ? `<span style="color:#d32f2f;">${orders[key].name}</span>` : orders[key].name;
+                        resultHtml += `・${nameDisplay}<br> … ${orders[key].qty}個<br><br>`;
+                    }
+                    
+                    totalItems += orders[key].qty;
+                    totalPrice += calculateItemTotal(key);
+                }
+            }
+
+            if (totalItems === 0) {
+                alert("商品が選ばれていません。");
+                return;
+            }
+
+            let footerMessage = `
+                <div style="margin-top: 20px; font-size: 14px; color: #555; border-top: 1px solid #ccc; padding-top: 10px;">
+                    <p>お会計はレジにてお願いいたします。</p>
+                    <p>氷の量などご要望がございましたら、スタッフまでお申し付けください。</p>
+                </div>
+            `;
+
+            document.getElementById('order-list').innerHTML = resultHtml + footerMessage;
+            document.getElementById('total-price').innerText = `合計: ${totalPrice}円`;
+            
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function showMenu() {
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('menu-screen').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
